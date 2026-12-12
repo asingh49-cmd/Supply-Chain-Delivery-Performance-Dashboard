@@ -12,6 +12,7 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikit-learn&logoColor=white)
 
 [View Dashboard](https://public.tableau.com/views/SupplyChainPerformanceDashboard_17674118692570/ExecSummaryKPIs?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
+
 ---
 
 ## Project Overview
@@ -30,7 +31,7 @@ Supply chain delivery performance directly impacts customer satisfaction and ope
 ## Tools & Technologies
 
 ### Data Processing & Analysis
-- **Python 3.12**: Data cleaning, feature engineering, machine learning
+- **Python** (developed on 3.12; 3.8+ supported): Data cleaning, feature engineering, machine learning
   - `pandas` & `numpy`: Data manipulation
   - `scikit-learn`: Predictive modeling (Random Forest, Logistic Regression)
   - `matplotlib` & `seaborn`: Exploratory visualizations
@@ -56,7 +57,7 @@ Supply chain delivery performance directly impacts customer satisfaction and ope
 
 ## Project Structure
 ```
-supply_chain_project/
+Supply-Chain-Delivery-Performance-Dashboard/
 ├── data/
 │   ├── raw/                          # Original dataset (not committed)
 │   │   └── DataCo_Supply_Chain.csv
@@ -65,19 +66,20 @@ supply_chain_project/
 │       └── model_predictions.csv
 │
 ├── scripts/
-│   ├── data_cleaning.py          # Data cleaning & feature engineering
-│   ├── load_to_mysql.py          # Load data to MySQL database
-│   └── predictive_model.py       # Machine learning model
+│   ├── data_cleaning.py              # Data cleaning & feature engineering
+│   ├── load_to_mysql.py              # Load data to MySQL database
+│   └── predictive_model.py           # Machine learning model
 │
 ├── sql/
-│   └── analytical_queries.sql       # Business intelligence queries
+│   └── analytical_queries.sql        # Business intelligence queries
 │
-├── images/                         # Screenshots of Dashboards
-|   ├── Exec Summary Dashboard.png   
-│   ├── Operational Deep Dive.png
-│   └── Predictive Analytics.png
+├── images/                           # Screenshots of Dashboards
+│   ├── Exec Summary Dashboard.png
+│   ├── Operational Deep Dive Dashboard.png
+│   └── Predictive Analytics Dashboard.png
 │
 ├── .gitignore
+├── LICENSE
 ├── requirements.txt
 └── README.md
 ```
@@ -86,7 +88,7 @@ supply_chain_project/
 
 ## Dataset
 
-**Source:** [DataCo Supply Chain Dataset](https://www.kaggle.com/datasets/evilspirit05/datasupplychain?resource=download) (Kaggle)
+**Source:** [DataCo Smart Supply Chain Dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) (Kaggle)
 
 **Size:** 180,000+ orders
 
@@ -142,7 +144,7 @@ mysql --version
 1. **Clone the repository**
 ```bash
 git clone https://github.com/asingh49-cmd/Supply-Chain-Delivery-Performance-Dashboard.git
-cd supply-chain-analysis
+cd Supply-Chain-Delivery-Performance-Dashboard
 ```
 
 2. **Install Python dependencies**
@@ -151,9 +153,9 @@ pip install -r requirements.txt
 ```
 
 3. **Download the dataset**
-- Go to [Kaggle DataCo Supply Chain Dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)
+- Go to the [Kaggle DataCo Smart Supply Chain Dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)
 - Download `DataCoSupplyChainDataset.csv`
-- Place in `data/raw/` folder
+- Rename it to `DataCo_Supply_Chain.csv` and place it in the `data/raw/` folder
 
 4. **Set up MySQL database**
 ```bash
@@ -181,6 +183,7 @@ mysql -u root -p supply_chain_db < sql/analytical_queries.sql
 ```
 
 ---
+
 ## SQL Analysis Summary
 
 - **Systemic Underperformance:** On-time delivery (OTD) averages ~42–43% across all markets, months, and segments, indicating a structural operational issue rather than seasonal or regional variability.
