@@ -28,6 +28,29 @@ Supply chain delivery performance directly impacts customer satisfaction and ope
 
 ---
 
+## Key Findings
+
+- **Delivery performance is far below benchmark:** Only 42.7% of the 180,519 orders arrive on time, a 52.3 percentage point gap to the 95% industry target. About 103,400 orders were late.
+- **The problem is structural, not seasonal:** OTD stays flat at 42–43% across 48 months, all markets, and all customer segments.
+- **Premium shipping is failing:** First Class has a 100% late rate in every market, while the cheapest option (Standard Class) performs best at roughly 60% OTD.
+- **Orders longer than 2 days break down:** Orders shipped in 1–2 days are mostly on time; orders taking 3–7 days are predominantly late.
+- **Payment type matters, staffing does not:** Transfer payments beat other methods by 7–10 percentage points of OTD in every market, while weekend and weekday OTD are nearly identical.
+- **Late deliveries can be partly predicted:** The Random Forest model catches 73.4% of late orders (recall) at the cost of modest accuracy (55.4%), because only order-time features are available.
+
+### OTD Rate vs. Late Delivery Risk: What's the Difference?
+
+The dashboards show several "late" figures that come from different fields, so they do not match exactly.
+
+| Figure | Source field | How it is defined |
+|---|---|---|
+| **OTD rate: 42.7%** (so 57.3% late, ~103,400 orders) | `on_time_delivery`, engineered in `data_cleaning.py` | 1 when actual shipping days ≤ scheduled shipping days. This is the realized outcome used to report against the 95% benchmark. |
+| **Late delivery flag: ~54.8%** (19,796 of 36,104 test orders) | `late_delivery_risk`, native column in the DataCo dataset | Binary flag (1 = late). It is the model's target. The train/test split is stratified on it, so the test set has the same late share as the full dataset. |
+| **Late Delivery Risk KPI card: 50.1%** | `risk_probability` in `model_predictions.csv` | The average Random Forest predicted probability of a late delivery. It is a model output, not a count of late orders, and it covers the 36,104 test-set orders only. |
+
+**How to read them together:** OTD describes what actually happened to orders, while the risk KPI is the model's average expectation. The 50.1% average sits below the ~54.8% actual late share partly because the model is trained with `class_weight='balanced'`, which pulls predicted probabilities toward 50%. The `on_time_delivery` and `late_delivery_risk` fields also disagree on about 2.5 percentage points of orders, so OTD and the late flag are close but not interchangeable. Because the risk KPI is computed on the test set while OTD is computed on all 180,519 orders, the two should not be compared as like-for-like.
+
+---
+
 ## Tools & Technologies
 
 ### Data Processing & Analysis
@@ -60,9 +83,9 @@ Supply chain delivery performance directly impacts customer satisfaction and ope
 Supply-Chain-Delivery-Performance-Dashboard/
 ├── data/
 │   ├── raw/                          # Original dataset (not committed)
-│   │   └── DataCo_Supply_Chain.csv
+│   │   └── DataCoSupplyChainDataset.csv
 │   └── processed/                    # Cleaned data for analysis
-│       ├── supply_chain_cleaned.csv
+│       ├── cleaned_dataco_supply_chain_dataset.csv
 │       └── model_predictions.csv
 │
 ├── scripts/
@@ -107,9 +130,9 @@ Supply-Chain-Delivery-Performance-Dashboard/
 ## Approach
 
 1. **Data Cleaning & Feature Engineering (Python)**
-- 80+ engineered features including temporal patterns, customer behavior, geographic complexity
+- Engineered temporal features (year, month, quarter, day of week, weekend flag), a bulk-order flag, `on_time_delivery`, and `delay_days`
 - Handled missing values and outliers
-- Created target variable based on scheduled vs. actual delivery times
+- Engineered an `on_time_delivery` flag from scheduled vs. actual shipping days (used for OTD reporting); the model target is the dataset's native `late_delivery_risk` column
 
 2. **Exploratory Analysis (SQL + Tableau)**
 - 10+ analytical SQL queries investigating root causes
@@ -155,7 +178,7 @@ pip install -r requirements.txt
 3. **Download the dataset**
 - Go to the [Kaggle DataCo Smart Supply Chain Dataset](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)
 - Download `DataCoSupplyChainDataset.csv`
-- Rename it to `DataCo_Supply_Chain.csv` and place it in the `data/raw/` folder
+- Place it in the `data/raw/` folder (keep the original filename; `data_cleaning.py` reads it from there)
 
 4. **Set up MySQL database**
 ```bash
@@ -163,7 +186,9 @@ mysql -u root -p
 CREATE DATABASE supply_chain_db;
 ```
 
-5. **Run data pipeline**
+Then open `scripts/load_to_mysql.py` and set your MySQL `user`, `password`, `host`, and `database` in the `db_config` dictionary. The script loads the cleaned data into a table named `orders`.
+
+5. **Run data pipeline** (from the repository root, since the scripts use relative paths)
 ```bash
 # Clean and process data
 python scripts/data_cleaning.py
@@ -224,7 +249,7 @@ Predictive insights on high-risk orders and model performance
 - Order quantity (bulk or not)
 - Product Category
 - Transaction type
-- Market/geographic region
+- Market and order country
 - Temporal features (year, quarter, weekend/weekday)
 
 **Evaluation Metrics:**
@@ -340,7 +365,7 @@ Predictive insights on high-risk orders and model performance
 **Model Limitations**:
 - 55% accuracy indicates high inherent randomness in late deliveries
 - Limited to order characteristics; lacks real-time operational data
-- Class imbalance (57% late) creates challenging prediction environment
+- Mild class imbalance (~55% late) addressed with balanced class weights
 
 **Filters**: Risk Probability slider, Risk Category (High/Medium/Low), Customer Segment, Order Year slider
 
@@ -363,8 +388,8 @@ Predictive insights on high-risk orders and model performance
    - Only used pre-delivery order characteristics (no "future leak")
 
 3. **Class Imbalance**
-   - 57% of orders late creates challenging prediction environment
-   - Model tends toward predicting "late" more frequently
+   - About 55% of orders carry the late flag (`late_delivery_risk` = 1); the stratified split keeps this share equal in the train and test sets
+   - Both models use `class_weight='balanced'`, which makes them predict "late" more often (high recall, more false alarms)
 
 4. **Data Leakage Prevention**
    - Deliberately excluded `days_for_shipping_real`, `actual_delivery_days`, `delay_days` (only known after delivery)
